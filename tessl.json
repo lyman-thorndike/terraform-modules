@@ -1,0 +1,8 @@
+{
+  "name": "lyman-thorndike-platform/terraform-modules",
+  "mode": "managed",
+  "agents": [
+    "codex"
+  ],
+  "dependencies": {}
+}
