@@ -16,15 +16,17 @@ image, so an apply never rolls back a deploy. The members in `deployer_members` 
 
 Every resource carries the `cost-centre`, `data-classification` and `owner` labels.
 
+Consumers pin a version tag, per the module standards:
+
 ```hcl
 module "fx_aggregator" {
-  source = "../../modules/cloud-run-service"
+  source = "git::ssh://git@github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.1.0"
 
   name                = "fx-aggregator"
-  project_id          = "lt-demo-apps"
-  region              = "us-central1"
+  project_id          = "lyman-thorndike"
+  region              = "us-west1"
   public              = true
-  deployer_members    = ["serviceAccount:deploy@lt-demo-apps.iam.gserviceaccount.com"]
+  deployer_members    = ["serviceAccount:cloud-run-deployer@lyman-thorndike.iam.gserviceaccount.com"]
   health_check_path   = "/actuator/health/readiness"
   cost_centre         = "markets-demo"
   data_classification = "public"

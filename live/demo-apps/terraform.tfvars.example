@@ -1,4 +1,0 @@
-project_id       = "lt-demo-apps"
-region           = "us-central1"
-deployer_members = ["serviceAccount:<keycard-google-deploy-identity>"]
-# billing_account = "XXXXXX-XXXXXX-XXXXXX"
