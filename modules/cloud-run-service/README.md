@@ -27,7 +27,7 @@ Consumers pin a version tag, per the module standards:
 
 ```hcl
 module "fx_aggregator" {
-  source = "git::ssh://git@github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.2.0"
+  source = "git::https://github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.2.0"
 
   name                = "fx-aggregator"
   project_id          = "lyman-thorndike"
