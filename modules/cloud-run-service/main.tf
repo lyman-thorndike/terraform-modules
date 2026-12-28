@@ -1,9 +1,10 @@
 # cloud-run-service module
 #
 # One Cloud Run service sized to cost nothing while idle: it scales to zero, gets CPU
-# only while serving a request, and has a hard cap on instances. The service runs as
-# its own service account with no roles. CI deploys new images; Terraform owns
-# everything else about the service.
+# only while serving a request, and has a hard cap on instances. It runs as an account
+# created elsewhere (the service-identity module), so the Terraform that calls this
+# module needs no IAM rights over service accounts. CI deploys new images; Terraform
+# owns everything else about the service.
 
 terraform {
   required_version = ">= 1.6"
@@ -23,12 +24,6 @@ locals {
   }
 }
 
-resource "google_service_account" "runtime" {
-  project      = var.project_id
-  account_id   = "${var.name}-run"
-  display_name = "${var.name} Cloud Run runtime (no roles)"
-}
-
 resource "google_cloud_run_v2_service" "this" {
   project             = var.project_id
   name                = var.name
@@ -38,7 +33,7 @@ resource "google_cloud_run_v2_service" "this" {
   labels              = local.labels
 
   template {
-    service_account = google_service_account.runtime.email
+    service_account = var.service_account
     labels          = local.labels
 
     scaling {
@@ -96,7 +91,8 @@ resource "google_cloud_run_v2_service_iam_member" "public" {
   member   = "allUsers"
 }
 
-# The deployer can roll out new revisions and act as the runtime account, nothing more.
+# The deployer can roll out new revisions of this service, nothing more. Acting as the
+# runtime account is granted with the account.
 resource "google_cloud_run_v2_service_iam_member" "deployer" {
   for_each = toset(var.deployer_members)
   project  = var.project_id
@@ -104,11 +100,4 @@ resource "google_cloud_run_v2_service_iam_member" "deployer" {
   name     = google_cloud_run_v2_service.this.name
   role     = "roles/run.developer"
   member   = each.value
-}
-
-resource "google_service_account_iam_member" "deployer_act_as" {
-  for_each           = toset(var.deployer_members)
-  service_account_id = google_service_account.runtime.name
-  role               = "roles/iam.serviceAccountUser"
-  member             = each.value
 }

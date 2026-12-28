@@ -10,5 +10,5 @@ output "name" {
 
 output "runtime_service_account" {
   description = "Email of the service account the service runs as."
-  value       = google_service_account.runtime.email
+  value       = var.service_account
 }
