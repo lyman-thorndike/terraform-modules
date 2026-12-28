@@ -24,7 +24,7 @@ service itself.
 
 ```hcl
 module "fx_aggregator" {
-  source = "git::ssh://git@github.com/lyman-thorndike/terraform-modules.git//modules/service-identity?ref=service-identity/v0.1.0"
+  source = "git::https://github.com/lyman-thorndike/terraform-modules.git//modules/service-identity?ref=service-identity/v0.1.0"
 
   name                         = "fx-aggregator"
   project_id                   = "lyman-thorndike"
