@@ -33,13 +33,21 @@ this module:
   it can only do that while the name resolves to Google. Creating the record alongside
   the mapping, not after it, keeps the first apply from waiting on the certificate.
 
-Every resource carries the `cost-centre`, `data-classification` and `owner` labels.
+**A mapping made by hand can be imported.** If the applying account can't be made a
+verified owner (Search Console often refuses service accounts), a verified owner creates
+the mapping with `gcloud beta run domain-mappings create`, and the caller imports it with
+an `import` block to `module.<name>.google_cloud_run_domain_mapping.this[0]`, ID
+`locations/<region>/namespaces/<project>/domainmappings/<domain>`. The module ignores
+what Cloud Run fills in on a hand-made mapping, and gives mappings no labels because
+they can't change, so an apply doesn't try to replace it.
+
+Every resource except the domain mapping carries the `cost-centre`, `data-classification` and `owner` labels.
 
 Consumers pin a version tag, per the module standards:
 
 ```hcl
 module "fx_aggregator" {
-  source = "git::https://github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.3.0"
+  source = "git::https://github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.3.1"
 
   name                = "fx-aggregator"
   project_id          = "lyman-thorndike"
