@@ -101,3 +101,22 @@ resource "google_cloud_run_v2_service_iam_member" "deployer" {
   role     = "roles/run.developer"
   member   = each.value
 }
+
+# A custom hostname, mapped by Cloud Run itself: no load balancer, so it stays free.
+# Google issues and renews the certificate once the hostname's DNS points at it (see
+# the dns_records output); until then, creating the mapping may wait.
+resource "google_cloud_run_domain_mapping" "this" {
+  count    = var.custom_domain == null ? 0 : 1
+  project  = var.project_id
+  location = var.region
+  name     = var.custom_domain
+
+  metadata {
+    namespace = var.project_id
+    labels    = local.labels
+  }
+
+  spec {
+    route_name = google_cloud_run_v2_service.this.name
+  }
+}
