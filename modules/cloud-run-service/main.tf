@@ -128,7 +128,6 @@ resource "google_cloud_run_domain_mapping" "this" {
   lifecycle {
     ignore_changes = [
       metadata[0].labels,
-      metadata[0].terraform_labels,
       metadata[0].annotations,
       spec[0].certificate_mode,
       spec[0].force_override,
