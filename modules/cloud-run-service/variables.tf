@@ -58,6 +58,12 @@ variable "health_check_path" {
   default     = null
 }
 
+variable "custom_domain" {
+  type        = string
+  description = "A hostname to serve the service on as well as its run.app URL, such as fxagg.lymanthorndike.co, or null for none. The applying account must be a verified owner of its domain in Google Search Console."
+  default     = null
+}
+
 variable "cost_centre" {
   type        = string
   description = "cost-centre label."

@@ -21,13 +21,25 @@ elsewhere (an `import` of `<name>-run`) and add `removed` blocks with `destroy =
 for `google_service_account.runtime` and `google_service_account_iam_member.deployer_act_as`
 in this module, so neither is deleted.
 
+`custom_domain` serves the service on a hostname of your own as well, through a Cloud Run
+domain mapping rather than a load balancer, so it stays free. Two things happen outside
+this module:
+
+- **Verify the domain first.** Google maps only a domain whose owner it has verified, and the
+  account that applies must be one of its verified owners in Google Search Console
+  (`gcloud domains verify <domain>` starts it).
+- **Create the DNS record yourself,** from the `dns_records` output or, for a subdomain,
+  a CNAME to `ghs.googlehosted.com`. Don't proxy it: Google issues the certificate, and
+  it can only do that while the name resolves to Google. Creating the record alongside
+  the mapping, not after it, keeps the first apply from waiting on the certificate.
+
 Every resource carries the `cost-centre`, `data-classification` and `owner` labels.
 
 Consumers pin a version tag, per the module standards:
 
 ```hcl
 module "fx_aggregator" {
-  source = "git::https://github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.2.0"
+  source = "git::https://github.com/lyman-thorndike/terraform-modules.git//modules/cloud-run-service?ref=cloud-run-service/v0.3.0"
 
   name                = "fx-aggregator"
   project_id          = "lyman-thorndike"
@@ -39,5 +51,6 @@ module "fx_aggregator" {
   cost_centre         = "markets-demo"
   data_classification = "public"
   owner               = "sam-whitaker"
+  custom_domain       = "fxagg.lymanthorndike.co"
 }
 ```
