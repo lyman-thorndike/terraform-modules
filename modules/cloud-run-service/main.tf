@@ -105,6 +105,12 @@ resource "google_cloud_run_v2_service_iam_member" "deployer" {
 # A custom hostname, mapped by Cloud Run itself: no load balancer, so it stays free.
 # Google issues and renews the certificate once the hostname's DNS points at it (see
 # the dns_records output); until then, creating the mapping may wait.
+#
+# Only a verified owner of the domain can create a mapping, and a service account
+# often can't be made one, so a mapping is commonly created by hand and imported.
+# Everything below that would replace it, and so need an owner again, is left alone:
+# a mapping's labels can't change after it's created (so it gets none), and the
+# fields Cloud Run fills in for a hand-made mapping are ignored.
 resource "google_cloud_run_domain_mapping" "this" {
   count    = var.custom_domain == null ? 0 : 1
   project  = var.project_id
@@ -113,10 +119,19 @@ resource "google_cloud_run_domain_mapping" "this" {
 
   metadata {
     namespace = var.project_id
-    labels    = local.labels
   }
 
   spec {
     route_name = google_cloud_run_v2_service.this.name
+  }
+
+  lifecycle {
+    ignore_changes = [
+      metadata[0].labels,
+      metadata[0].terraform_labels,
+      metadata[0].annotations,
+      spec[0].certificate_mode,
+      spec[0].force_override,
+    ]
   }
 }
